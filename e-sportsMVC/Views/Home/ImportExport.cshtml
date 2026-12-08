@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Importar e Exportar";
+}
+
+@* Página para guardar os dados num ficheiro ou carregar dados a partir de um ficheiro. *@
+<h1>Importar e Exportar Dados</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <section class="card h-100">
+            <div class="card-header"><h2 class="h5 mb-0">Exportar dados</h2></div>
+            <div class="card-body">
+                <p>Descarrega os campeonatos, torneios, equipas, jogadores, pontuações e partidas atualmente guardados.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary" asp-action="ExportJson">Exportar JSON</a>
+                    <a class="btn btn-outline-secondary" asp-action="ExportXml">Exportar XML</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="card h-100">
+            <div class="card-header"><h2 class="h5 mb-0">Importar ficheiro JSON</h2></div>
+            <div class="card-body">
+                <p>Seleciona um ficheiro JSON anteriormente exportado pela aplicação.</p>
+                <form asp-action="ImportJson" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="ficheiroJson" class="form-label">Ficheiro JSON</label>
+                        <input id="ficheiroJson" class="form-control" type="file" name="ficheiro" accept=".json,application/json" required />
+                    </div>
+                    <button class="btn btn-primary" type="submit">Importar JSON</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="card h-100">
+            <div class="card-header"><h2 class="h5 mb-0">Importar ficheiro XML</h2></div>
+            <div class="card-body">
+                <p>O XML é lido e construído manualmente, sem recorrer à classe XmlSerializer.</p>
+                <form asp-action="ImportXml" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="ficheiroXml" class="form-label">Ficheiro XML</label>
+                        <input id="ficheiroXml" class="form-control" type="file" name="ficheiro" accept=".xml,application/xml,text/xml" required />
+                    </div>
+                    <button class="btn btn-primary" type="submit">Importar XML</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="card mt-4">
+    <div class="card-header"><h2 class="h5 mb-0">Converter entre formatos</h2></div>
+    <div class="card-body">
+        <p>Estas opções geram um ficheiro no formato de destino sem substituir os dados atualmente guardados na aplicação.</p>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <form asp-action="ConvertXmlToJson" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="converterXml" class="form-label">Converter XML para JSON</label>
+                        <input id="converterXml" class="form-control" type="file" name="ficheiro" accept=".xml,application/xml,text/xml" required />
+                    </div>
+                    <button class="btn btn-outline-secondary" type="submit">Converter para JSON</button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <form asp-action="ConvertJsonToXml" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="converterJson" class="form-label">Converter JSON para XML</label>
+                        <input id="converterJson" class="form-control" type="file" name="ficheiro" accept=".json,application/json" required />
+                    </div>
+                    <button class="btn btn-outline-secondary" type="submit">Converter para XML</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="alert alert-warning mt-4">
+    <strong>Atenção:</strong> ao importar um ficheiro válido, a lista atual de campeonatos é substituída pelos dados do ficheiro. A conversão direta não altera os dados atuais.
+</div>

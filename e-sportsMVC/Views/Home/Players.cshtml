@@ -1,0 +1,94 @@
+@model IEnumerable<e_sportsMVC.Models.PlayerModel>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+<form asp-action="Players" method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Nome ou nickname" />
+    </div>
+    <div class="col-auto">
+        <select name="teamId" class="form-select">
+            <option value="">Todas as equipas</option>
+            @foreach (TeamModel team in (IEnumerable<TeamModel>)ViewBag.Teams)
+            {
+                <option value="@team.ID" selected="@(ViewBag.TeamId != null && (int)ViewBag.TeamId == team.ID)">@team.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a asp-action="Players" class="btn btn-secondary">Limpar</a>
+    </div>
+</form>
+
+<div>
+    <table class="table">
+        <thead><tr>
+            @if (User.IsInRole("Admin"))
+            {
+                <th>ID</th>
+            }
+            <th>Team</th>
+            <th>Name</th>
+            <th>Nickname</th>
+            <th>Age</th>
+            <th>Points</th>
+            @if (User.IsInRole("Admin"))
+            {
+                <th>Delete</th><th>Edit</th> 
+            }
+        </tr></thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (PlayerModel player in Model)
+                {
+                    var team = DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments)
+                                                          .SelectMany(t => t.Teams)
+                                                          .FirstOrDefault(t => t.ID == player.TeamID);
+                    <tr>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <td>@player.ID</td>
+                        <td>@($"{team.Name} (ID: {team.ID})")</td>
+                        <td>@player.Name</td>
+                        <td>@player.NickName</td>
+                        <td>@player.Age</td>
+                        <td>@(player.Points?.Sum() ?? 0)</td>
+                        <td>
+                            <form asp-action="DeletePlayer" method="post" onsubmit="return confirm('Eliminar?');">
+                                <input type="hidden" name="id" value="@player.ID" />
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                        <td><a asp-action="EditPlayer" asp-route-id="@player.ID" class="btn btn-primary btn-sm">Edit</a></td>
+                    }
+                    else
+                    {
+                        <td>@team.Name</td>
+                        <td>@player.Name</td>
+                        <td>@player.NickName</td>
+                        <td>@player.Age</td>
+                        <td>@(player.Points?.Sum() ?? 0)</td>
+                            
+                    }
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="8">Não existem jogadores.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if(User.IsInRole("Admin")) 
+{
+    <partial name="_Players" model="new e_sportsMVC.Models.PlayerModel()"></partial>
+}

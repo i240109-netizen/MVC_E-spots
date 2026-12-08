@@ -1,0 +1,28 @@
+@model IEnumerable<e_sportsMVC.Models.TeamStandingModel>
+@{
+    var tournaments = ViewBag.Tournaments as IEnumerable<e_sportsMVC.Models.TournamentModel> ?? new List<e_sportsMVC.Models.TournamentModel>();
+}
+<h2>Tabela Classificativa</h2>
+<form asp-action="Standings" method="get" class="mb-3">
+    <label for="tournamentId">Torneio</label>
+    <select id="tournamentId" name="tournamentId" class="form-select">
+        @foreach (var tournament in tournaments)
+        {
+            <option value="@tournament.ID" selected="@(ViewBag.TournamentId != null && (int)ViewBag.TournamentId == tournament.ID)">@tournament.Name</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary mt-2">Ver classificação</button>
+</form>
+@if (ViewBag.TournamentName != null) { <h4>@ViewBag.TournamentName</h4> }
+<table class="table">
+    <thead><tr><th>Posição</th><th>Equipa</th><th>Vitórias</th><th>Empates</th><th>Derrotas</th><th>Pontos</th></tr></thead>
+    <tbody>
+        @{ int position = 1; }
+        @foreach (var team in Model)
+        {
+            <tr><td>@position</td><td>@team.TeamName</td><td>@team.Wins</td><td>@team.Draws</td><td>@team.Losses</td><td>@team.Points</td></tr>
+            position++;
+        }
+    </tbody>
+</table>
+<p>Vitória: 3 pontos | Empate: 1 ponto | Derrota: 0 pontos. Só são contabilizadas partidas terminadas.</p>

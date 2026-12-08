@@ -1,0 +1,90 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    bool isHome = currentController == "Home";
+
+    var homeActive = (isHome && currentAction == "Index") ? "active selected" : "";
+    var championshipsActive = (isHome && currentAction == "ChampionShips") ? "active selected" : "";
+    var matchesActive = (isHome && currentAction == "Matches") ? "active selected" : "";
+    var playersActive = (isHome && currentAction == "Players") ? "active selected" : "";
+    var teamsActive = (isHome && currentAction == "Teams") ? "active selected" : "";
+    var tournamentsActive = (isHome && currentAction == "Tournaments") ? "active selected" : "";
+    var classificationActive = (isHome && currentAction == "Standings") ? "active selected" : "";
+    var rankingActive = (isHome && currentAction == "Rankings") ? "active selected" : "";
+    var privacyActive = (isHome && currentAction == "Privacy") ? "active selected" : "";
+    var importExportActive = (isHome && currentAction == "ImportExport") ? "active selected" : "";
+    var createActive = (isHome && currentAction == "Create") ? "active selected" : "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - e_sportsMVC</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/e_sportsMVC.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">e_sportsMVC</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <ul class="navbar-nav flex-grow-1">
+                            <li class="nav-item"><a class="nav-link @homeActive" asp-controller="Home" asp-action="Index">Home</a></li>
+                            <li class="nav-item"><a class="nav-link @championshipsActive" asp-controller="Home" asp-action="ChampionShips">ChampionShips</a></li>
+                            <li class="nav-item"><a class="nav-link @matchesActive" asp-controller="Home" asp-action="Matches">Matches</a></li>
+                            <li class="nav-item"><a class="nav-link @playersActive" asp-controller="Home" asp-action="Players">Players</a></li>
+                            <li class="nav-item"><a class="nav-link @teamsActive" asp-controller="Home" asp-action="Teams">Teams</a></li>
+                            <li class="nav-item"><a class="nav-link @tournamentsActive" asp-controller="Home" asp-action="Tournaments">Tournaments</a></li>
+                            <li class="nav-item"><a class="nav-link @classificationActive" asp-controller="Home" asp-action="Standings">Classificação</a></li>
+                            <li class="nav-item"><a class="nav-link @rankingActive" asp-controller="Home" asp-action="Rankings">Rankings</a></li>
+                            <li class="nav-item"><a class="nav-link @importExportActive" asp-controller="Home" asp-action="ImportExport">XML / JSON</a></li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link @createActive" asp-controller="Home" asp-action="Create">Create</a></li>                    
+                            }
+                            <li class="nav-item"><a class="nav-link @privacyActive" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                        </ul>
+                        <ul class="navbar-nav navbar-right">
+                            <li class="nav-item"><span class="nav-link">@User.Identity.Name</span></li>
+                            <li class="nav-item"><form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="nav-link btn btn-link">Sair</button></form></li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Entrar</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Criar conta</a></li>
+                        </ul>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="page-content">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - e_sportsMVC -
+            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html> 

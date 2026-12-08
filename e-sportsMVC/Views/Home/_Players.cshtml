@@ -1,0 +1,23 @@
+@model e_sportsMVC.Models.PlayerModel
+
+<form class="create-form" asp-controller="Home" asp-action="CreatePlayer" method="post">
+    <div>
+        <h3>Associar jogador a equipa</h3>
+        <label asp-for="ID">ID</label>
+        <input asp-for="ID" name="ID" type="number" />
+        <label asp-for="TeamID">Equipa</label>
+        <select asp-for="TeamID" name="TeamID" class="form-select">
+            @foreach (var team in DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments ?? new List<TournamentModel>()).SelectMany(t => t.Teams ?? new List<TeamModel>()))
+            {
+                <option value="@team.ID">@team.Name (ID: @team.ID)</option>
+            }
+        </select>
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" name="Name" />
+        <label asp-for="NickName">Nick Name</label>
+        <input asp-for="NickName" name="NickName" />
+        <label asp-for="Age">Age</label>
+        <input asp-for="Age" name="Age" type="number" min="1" />
+        <button type="submit" class="btn btn-success">Associar jogador</button>
+    </div>
+</form>

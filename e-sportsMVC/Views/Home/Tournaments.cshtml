@@ -1,0 +1,92 @@
+@model IEnumerable<e_sportsMVC.Models.TournamentModel>
+@using System.Text.Json
+@*
+    Vista responsável por apresentar os torneios e o quadro de competição.
+*@
+@{
+}
+<div>
+    <table class="table">
+        <thead>
+            <tr>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th>ID</th>            
+                }
+                <th>ChampionShip</th>
+                <th>Name</th>
+                <th>Game</th>
+                <th>State</th>
+                <th style="width: 30px;">Teams</th>
+                <th style="width: 30px;">Matchs</th>
+                
+                @if (User.IsInRole("Admin"))
+                {
+                    <th style="width: 50px;">Delete</th>
+                    <th style="width: 30px;">Edit</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @if (@Model.Any() && @Model != null)
+            {
+                @foreach (TournamentModel tournament in Model)
+                {
+                    var champ = DataBaseModel.ChampionShips.FirstOrDefault(c => c.ID == tournament.ChampionShipId);
+                    <tr>@if (User.IsInRole("Admin"))
+                        {
+                            <td>@tournament.ID</td>
+                            <td>@($"{champ?.Name ?? "Unknown"} (ID: {champ?.ID})")</td>
+                        }
+                        else
+                        {
+                            <td>@(champ?.Name ?? "Unknown")</td>
+                        }
+                        <td>@tournament.Name</td>
+                        <td>@tournament.Game</td>
+                        <td>@tournament.State</td>
+                        <td>
+                            <details class="custom-dropdown">
+                                <summary>Teams(@tournament.Teams.Count())</summary>
+                                <ul class="dropdown-list">
+                                    @foreach (TeamModel team in tournament.Teams)
+                                    {
+                                        <li>@team.Name</li>
+                                    }
+                                </ul>
+                            </details>
+                        </td>
+                        <td>
+                            <details class="custom-dropdown">
+                                <summary>Matches(@tournament.Matches.Count())</summary>
+                                <ul class="dropdown-list">
+                                    @foreach (MatchModel match in tournament.Matches)
+                                    {
+                                        <li>@match.ID @match.State</li>
+                                    }
+                                </ul>
+                            </details>
+                        </td>
+                        
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <td style="width: 50px;">
+                                <form asp-action="DeleteTournament" method="post" onsubmit="return confirm('Eliminar?');">
+                                    <input type="hidden" name="id" value="@tournament.ID" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                            <td style="width: 30px;"><a asp-action="EditTournament" asp-route-id="@tournament.ID" class="btn btn-primary btn-sm">Edit</a></td>
+                        }
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+        <partial name="_Tournaments" model="new e_sportsMVC.Models.TournamentModel()"></partial>
+}
+

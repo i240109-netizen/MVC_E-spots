@@ -1,0 +1,47 @@
+@model e_sportsMVC.Models.MatchModel
+
+<form class="create-form" asp-controller="Home" asp-action="CreateMatch" method="post">
+    <div>
+        <h3>Agendar partida</h3>
+
+        <label asp-for="ID">ID</label>
+        <input asp-for="ID" name="ID" />
+
+        <label asp-for="TournamentID">Torneio (ID)</label>
+        <select asp-for="TournamentID" name="TournamentID" class="form-select">
+            @foreach (var tournament in DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments ?? new List<TournamentModel>()))
+            {
+                <option value="@tournament.ID">
+                    @tournament.Name (ID: @tournament.ID)
+                </option>
+            }
+        </select>
+
+        <label asp-for="Date">Data</label>
+        <input asp-for="Date" name="Date" type="datetime-local" />      
+
+        <label asp-for="TeamAID">Equipa A (ID)</label>
+        <select asp-for="TeamAID" name="TeamAID" class="form-select">
+            @foreach (var team in DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments ?? new List<TournamentModel>()).SelectMany(t => t.Teams ?? new List<TeamModel>()))
+            {
+                <option value="@team.ID">
+                    @team.Name (ID: @team.ID)
+                </option>
+            }
+        </select>
+
+        <label asp-for="TeamBID">Equipa B (ID)</label>
+        <select asp-for="TeamBID" name="TeamBID" class="form-select">
+            @foreach (var team in DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments ?? new List<TournamentModel>()).SelectMany(t => t.Teams ?? new List<TeamModel>()))
+            {
+                <option value="@team.ID">
+                    @team.Name (ID: @team.ID)
+                </option>
+            }
+        </select>
+
+        <button type="submit" class="btn btn-success">
+            Agendar
+        </button>
+    </div>
+</form>

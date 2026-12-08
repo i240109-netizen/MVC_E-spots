@@ -1,0 +1,26 @@
+@model e_sportsMVC.Models.ChampionShipModel
+
+@*
+    Vista responsável por apresentar e gerir os campeonatos da aplicação.
+*@
+@{
+}
+
+<form class="create-form" asp-controller="Home" asp-action="CreateChampionship" method="post">
+    <div>
+        <h3>Create Championship</h3>
+
+        <label asp-for="ID">ID</label>
+        <input asp-for="ID" name="ID" />
+
+        <label asp-for="Name">Nome do Campeonato</label>
+        <input asp-for="Name" name="Name"/>
+
+        <label asp-for="Year">Ano</label>
+        <input asp-for="Year" name="Year"/>
+
+        <button type="submit" class="btn btn-success">
+            Criar
+        </button>
+    </div>
+</form>

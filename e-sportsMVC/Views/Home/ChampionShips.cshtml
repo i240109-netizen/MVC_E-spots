@@ -1,0 +1,73 @@
+@using e_sportsMVC.Models
+
+@*
+    Vista responsável por apresentar e gerir os campeonatos da aplicação.
+*@
+@{
+}
+
+<div>
+    <table class="table">
+        <thead>
+            <tr>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th>ID</th>            
+                }
+                <th>Name</th>
+                <th>Year</th>
+                <th style="width: 30px;">Tourments</th>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th style="width: 50px;">Delete</th>
+                    <th style="width: 30px;">Edit</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @if (DataBaseModel.ChampionShips != null && DataBaseModel.ChampionShips.Any())
+            {
+                @foreach (ChampionShipModel championship in DataBaseModel.ChampionShips)
+                {
+                    <tr>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <td>@championship.ID</td>                    
+                        }
+                        <td>@championship.Name</td>
+                        <td>@championship.Year</td>
+                        <td>
+                            <details class="custom-dropdown">
+                                <summary>Tournaments(@championship.Tournaments.Count())</summary>
+                                <ul class="dropdown-list">
+                                    @if (championship.Tournaments != null)
+                                    {
+                                        @foreach (TournamentModel tournament in championship.Tournaments)
+                                        {
+                                            <li>@tournament.Name</li>
+                                        }
+                                    }
+                                </ul>
+                            </details>
+                        </td>
+                        @if (User.IsInRole("Admin"))
+                        {
+                        <td style="width: 50px;">
+                            <form asp-action="DeleteChampionShip" method="post" onsubmit="return confirm('Eliminar?');">
+                                <input type="hidden" name="id" value="@championship.ID" />
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                        <td style="width: 30px;"><a asp-action="EditChampionShip" asp-route-id="@championship.ID" class="btn btn-primary btn-sm">Edit</a></td>
+                        }
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if(User.IsInRole("Admin"))
+{
+    <partial name="_ChampionShips" model="new e_sportsMVC.Models.ChampionShipModel()"></partial>
+}

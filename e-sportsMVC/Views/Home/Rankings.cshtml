@@ -1,0 +1,25 @@
+<h2>Rankings e Destaques</h2>
+<h3>Top 3 Jogadores</h3>
+<table class="table">
+    <thead><tr><th>Posição</th><th>Jogador</th><th>Nickname</th><th>Equipa</th><th>Pontos</th></tr></thead>
+    <tbody>
+        @{ int playerPosition = 1; }
+        @foreach (var player in (IEnumerable<e_sportsMVC.Models.PlayerRankingModel>)ViewBag.TopPlayers)
+        {
+            <tr><td>@playerPosition</td><td>@player.PlayerName</td><td>@player.NickName</td><td>@player.TeamName</td><td>@player.Points</td></tr>
+            playerPosition++;
+        }
+    </tbody>
+</table>
+<h3>Top 3 Equipas</h3>
+<table class="table">
+    <thead><tr><th>Posição</th><th>Equipa</th><th>Vitórias</th><th>Empates</th><th>Pontos</th></tr></thead>
+    <tbody>
+        @{ int teamPosition = 1; }
+        @foreach (var team in (IEnumerable<e_sportsMVC.Models.TeamStandingModel>)ViewBag.TopTeams)
+        {
+            <tr><td>@teamPosition</td><td>@team.TeamName</td><td>@team.Wins</td><td>@team.Draws</td><td>@team.Points</td></tr>
+            teamPosition++;
+        }
+    </tbody>
+</table>
