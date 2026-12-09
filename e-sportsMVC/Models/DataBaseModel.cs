@@ -494,6 +494,29 @@ namespace e_sportsMVC.Models
             if (dados.Select(c => c.ID).Distinct().Count() != dados.Count)
                 throw new InvalidDataException("Existem campeonatos com identificadores repetidos.");
 
+            // IDs e nomes são únicos em toda a aplicação, não apenas dentro do objeto pai.
+            var todosTorneios = dados.SelectMany(c => c.Tournaments ?? new List<TournamentModel>()).ToList();
+            var todasEquipas = todosTorneios.SelectMany(t => t.Teams ?? new List<TeamModel>()).ToList();
+            var todosJogadores = todasEquipas.SelectMany(e => e.Players ?? new List<PlayerModel>()).ToList();
+            var todasPartidas = todosTorneios.SelectMany(t => t.Matches ?? new List<MatchModel>()).ToList();
+
+            if (dados.Select(c => c.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dados.Count)
+                throw new InvalidDataException("Existem campeonatos com nomes repetidos.");
+            if (todosTorneios.Select(t => t.ID).Distinct().Count() != todosTorneios.Count)
+                throw new InvalidDataException("Existem torneios com identificadores repetidos.");
+            if (todosTorneios.Select(t => t.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != todosTorneios.Count)
+                throw new InvalidDataException("Existem torneios com nomes repetidos.");
+            if (todasEquipas.Select(e => e.ID).Distinct().Count() != todasEquipas.Count)
+                throw new InvalidDataException("Existem equipas com identificadores repetidos.");
+            if (todasEquipas.Select(e => e.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != todasEquipas.Count)
+                throw new InvalidDataException("Existem equipas com nomes repetidos.");
+            if (todosJogadores.Select(j => j.ID).Distinct().Count() != todosJogadores.Count)
+                throw new InvalidDataException("Existem jogadores com identificadores repetidos.");
+            if (todosJogadores.Select(j => j.NickName.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != todosJogadores.Count)
+                throw new InvalidDataException("Existem jogadores com nicknames repetidos.");
+            if (todasPartidas.Select(m => m.ID.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != todasPartidas.Count)
+                throw new InvalidDataException("Existem partidas com identificadores repetidos.");
+
             foreach (var campeonato in dados)
             {
                 campeonato.Tournaments ??= new List<TournamentModel>();

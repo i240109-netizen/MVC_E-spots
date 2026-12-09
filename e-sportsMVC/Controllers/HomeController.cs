@@ -211,149 +211,224 @@ namespace e_sportsMVC.Controllers
 
         public IActionResult Login() => RedirectToAction("Login", "Account");
 
+        // ================= VALIDAÇÕES =================
+
+        private static bool NomeIgual(string? a, string? b) =>
+            string.Equals(a?.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
+
+        private static bool CampeonatoNomeExiste(string? nome, int? ignorarId = null) =>
+            DataBaseModel.ChampionShips.Any(c => c.ID != ignorarId && NomeIgual(c.Name, nome));
+
+        private static bool TorneioNomeExiste(string? nome, int? ignorarId = null) =>
+            AllTournaments().Any(t => t.ID != ignorarId && NomeIgual(t.Name, nome));
+
+        private static bool EquipaNomeExiste(string? nome, int? ignorarId = null) =>
+            AllTeams().Any(t => t.ID != ignorarId && NomeIgual(t.Name, nome));
+
+        private static bool JogadorNicknameExiste(string? nickname, int? ignorarId = null) =>
+            AllTeams().SelectMany(t => t.Players ?? new List<PlayerModel>())
+                .Any(p => p.ID != ignorarId && NomeIgual(p.NickName, nickname));
+
+        private static void Erro(string mensagem) => TempData["Error"] = mensagem;
+
         // ================= CRIAÇÃO =================
 
         [HttpPost]
         public IActionResult CreateChampionShip(ChampionShipModel championship)
         {
-            if (ModelState.IsValid)
+            if (championship == null || championship.ID <= 0 ||
+                string.IsNullOrWhiteSpace(championship.Name) ||
+                string.IsNullOrWhiteSpace(championship.Year) ||
+                !int.TryParse(championship.Year, out int ano) || ano < 1900 || ano > 2100)
             {
-                championship.Tournaments ??= new List<TournamentModel>();
-                DataBaseModel.ChampionShips.Add(championship);
-
+                Erro("Preenche um ID positivo, um nome e um ano válido (1900-2100).");
                 return RedirectToAction("ChampionShips");
             }
 
-            return View("ChampionShips", DataBaseModel.ChampionShips);
+            if (DataBaseModel.ChampionShips.Any(c => c.ID == championship.ID))
+            {
+                Erro("Já existe um campeonato com esse ID.");
+                return RedirectToAction("ChampionShips");
+            }
+            if (CampeonatoNomeExiste(championship.Name))
+            {
+                Erro("Já existe um campeonato com esse nome.");
+                return RedirectToAction("ChampionShips");
+            }
+
+            championship.Name = championship.Name.Trim();
+            championship.Year = championship.Year.Trim();
+            championship.Tournaments ??= new List<TournamentModel>();
+            DataBaseModel.ChampionShips.Add(championship);
+            TempData["Success"] = "Campeonato criado com sucesso.";
+            return RedirectToAction("ChampionShips");
         }
 
         [HttpPost]
         public IActionResult CreateTournament(TournamentModel tournament)
         {
-            if (ModelState.IsValid)
+            if (tournament == null || tournament.ID <= 0 ||
+                string.IsNullOrWhiteSpace(tournament.Name) ||
+                string.IsNullOrWhiteSpace(tournament.Game) ||
+                !Enum.IsDefined(tournament.State))
             {
-                tournament.Matches ??= new List<MatchModel>();
-                tournament.Teams ??= new List<TeamModel>();
-
-                var targetChamp = DataBaseModel.ChampionShips
-                    .FirstOrDefault(c => c.ID == tournament.ChampionShipId);
-
-                if (targetChamp == null)
-                {
-                    TempData["Error"] = "O campeonato selecionado não existe.";
-                    return RedirectToAction("Tournaments");
-                }
-
-                targetChamp.Tournaments ??= new List<TournamentModel>();
-                targetChamp.Tournaments.Add(tournament);
+                Erro("Preenche um ID positivo, o nome, o jogo e um estado válido para o torneio.");
+                return RedirectToAction("Tournaments");
             }
 
+            var targetChamp = DataBaseModel.ChampionShips
+                .FirstOrDefault(c => c.ID == tournament.ChampionShipId);
+            if (targetChamp == null)
+            {
+                Erro("O campeonato selecionado não existe.");
+                return RedirectToAction("Tournaments");
+            }
+            if (AllTournaments().Any(t => t.ID == tournament.ID))
+            {
+                Erro("Já existe um torneio com esse ID.");
+                return RedirectToAction("Tournaments");
+            }
+            if (TorneioNomeExiste(tournament.Name))
+            {
+                Erro("Já existe um torneio com esse nome.");
+                return RedirectToAction("Tournaments");
+            }
+
+            tournament.Name = tournament.Name.Trim();
+            tournament.Game = tournament.Game.Trim();
+            tournament.Matches ??= new List<MatchModel>();
+            tournament.Teams ??= new List<TeamModel>();
+            targetChamp.Tournaments ??= new List<TournamentModel>();
+            targetChamp.Tournaments.Add(tournament);
+            TempData["Success"] = "Torneio criado com sucesso.";
             return RedirectToAction("Tournaments");
         }
 
         [HttpPost]
         public IActionResult CreateTeam(TeamModel team)
         {
-            if (ModelState.IsValid)
+            if (team == null || team.ID <= 0 ||
+                string.IsNullOrWhiteSpace(team.Name) ||
+                string.IsNullOrWhiteSpace(team.Country))
             {
-                team.Players ??= new List<PlayerModel>();
-
-                var targetTournament = AllTournaments().FirstOrDefault();
-
-                if (targetTournament != null)
-                {
-                    if (AllTeams().Any(t => t.ID == team.ID))
-                    {
-                        TempData["Error"] = "Já existe uma equipa com esse ID.";
-                        return RedirectToAction("Teams");
-                    }
-
-                    targetTournament.Teams.Add(team);
-                }
+                Erro("Preenche um ID positivo, o nome e o país da equipa.");
+                return RedirectToAction("Teams");
+            }
+            if (AllTeams().Any(t => t.ID == team.ID))
+            {
+                Erro("Já existe uma equipa com esse ID.");
+                return RedirectToAction("Teams");
+            }
+            if (EquipaNomeExiste(team.Name))
+            {
+                Erro("Já existe uma equipa com esse nome.");
+                return RedirectToAction("Teams");
             }
 
+            var targetTournament = AllTournaments().FirstOrDefault();
+            if (targetTournament == null)
+            {
+                Erro("Não existem torneios onde possa ser criada uma equipa.");
+                return RedirectToAction("Teams");
+            }
+
+            team.Name = team.Name.Trim();
+            team.Country = team.Country.Trim();
+            team.Players ??= new List<PlayerModel>();
+            targetTournament.Teams ??= new List<TeamModel>();
+            targetTournament.Teams.Add(team);
+            TempData["Success"] = "Equipa criada com sucesso.";
             return RedirectToAction("Teams");
         }
 
         [HttpPost]
         public IActionResult CreatePlayer(PlayerModel player)
         {
-            var targetTeam = AllTeams().FirstOrDefault(t => t.ID == player.TeamID);
-
-            if (targetTeam == null)
+            if (player == null || player.ID <= 0 ||
+                string.IsNullOrWhiteSpace(player.Name) ||
+                string.IsNullOrWhiteSpace(player.NickName) ||
+                player.Age < 1 || player.Age > 100)
             {
-                TempData["Error"] = "A equipa selecionada não existe.";
+                Erro("Preenche um ID positivo, nome, nickname e uma idade válida.");
                 return RedirectToAction("Players");
             }
-
-            if (AllTeams().SelectMany(t => t.Players ?? new List<PlayerModel>())
-                .Any(p => p.ID == player.ID))
+            var targetTeam = AllTeams().FirstOrDefault(t => t.ID == player.TeamID);
+            if (targetTeam == null)
             {
-                TempData["Error"] = "Já existe um jogador com esse ID.";
+                Erro("A equipa selecionada não existe.");
+                return RedirectToAction("Players");
+            }
+            var jogadores = AllTeams().SelectMany(t => t.Players ?? new List<PlayerModel>());
+            if (jogadores.Any(p => p.ID == player.ID))
+            {
+                Erro("Já existe um jogador com esse ID.");
+                return RedirectToAction("Players");
+            }
+            if (JogadorNicknameExiste(player.NickName))
+            {
+                Erro("Esse nickname já está a ser utilizado por outro jogador.");
                 return RedirectToAction("Players");
             }
 
             targetTeam.Players ??= new List<PlayerModel>();
+            player.Name = player.Name.Trim();
+            player.NickName = player.NickName.Trim();
             player.Points ??= new List<int>();
+            if (player.Points.Any(p => p < 0))
+            {
+                Erro("As pontuações não podem ser negativas.");
+                return RedirectToAction("Players");
+            }
             targetTeam.Players.Add(player);
-
             TempData["Success"] = "Jogador associado à equipa com sucesso.";
-
             return RedirectToAction("Players");
         }
 
         [HttpPost]
         public IActionResult CreateMatch(MatchModel match)
         {
+            if (match == null || string.IsNullOrWhiteSpace(match.ID) ||
+                match.ID.Trim().Length > 20 || match.Date == default)
+            {
+                Erro("Indica um ID de partida e uma data válidos.");
+                return RedirectToAction("Matches");
+            }
             var tournament = AllTournaments()
                 .FirstOrDefault(t => t.ID.ToString() == match.TournamentID);
-
             if (tournament == null)
             {
-                TempData["Error"] = "O torneio selecionado não existe.";
+                Erro("O torneio selecionado não existe.");
                 return RedirectToAction("Matches");
             }
-
-            tournament.Matches ??= new List<MatchModel>();
-
-            if (tournament.Matches.Any(m => m.ID == match.ID))
+            if (AllTournaments().SelectMany(t => t.Matches ?? new List<MatchModel>())
+                .Any(m => NomeIgual(m.ID, match.ID)))
             {
-                TempData["Error"] = "Já existe uma partida com esse ID neste torneio.";
+                Erro("Já existe uma partida com esse ID.");
                 return RedirectToAction("Matches");
             }
-
             if (match.TeamAID == match.TeamBID)
             {
-                TempData["Error"] = "Uma equipa não pode jogar contra si própria.";
+                Erro("Uma equipa não pode jogar contra si própria.");
                 return RedirectToAction("Matches");
             }
-
             bool teamAExists = (tournament.Teams ?? new List<TeamModel>())
                 .Any(t => t.ID.ToString() == match.TeamAID);
-
             bool teamBExists = (tournament.Teams ?? new List<TeamModel>())
                 .Any(t => t.ID.ToString() == match.TeamBID);
-
             if (!teamAExists || !teamBExists)
             {
-                TempData["Error"] = "As duas equipas têm de estar inscritas no torneio selecionado.";
+                Erro("As duas equipas têm de estar inscritas no torneio selecionado.");
                 return RedirectToAction("Matches");
             }
 
-            if (match.Date == default)
-            {
-                TempData["Error"] = "Indica uma data válida para a partida.";
-                return RedirectToAction("Matches");
-            }
-
+            match.ID = match.ID.Trim();
+            match.TournamentID = tournament.ID.ToString();
             match.ResultA = 0;
             match.ResultB = 0;
             match.State = GetMatchState(match);
-
+            tournament.Matches ??= new List<MatchModel>();
             tournament.Matches.Add(match);
-
             TempData["Success"] = "Partida agendada com sucesso.";
-
             return RedirectToAction("Matches");
         }
 
@@ -451,17 +526,29 @@ namespace e_sportsMVC.Controllers
         public IActionResult EditChampionShip(int id, string name, string? year)
         {
             var item = DataBaseModel.ChampionShips.FirstOrDefault(c => c.ID == id);
+            if (item == null) return NotFound();
 
-            if (item == null)
-                return NotFound();
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(year) ||
+                !int.TryParse(year, out int ano) || ano < 1900 || ano > 2100)
+            {
+                Erro("O nome e o ano do campeonato são obrigatórios. O ano deve estar entre 1900 e 2100.");
+                return RedirectToAction("ChampionShips");
+            }
+            if (CampeonatoNomeExiste(name, id))
+            {
+                Erro("Já existe outro campeonato com esse nome.");
+                return RedirectToAction("ChampionShips");
+            }
 
-            item.Name = name;
-            item.Year = year;
-
+            item.Name = name.Trim();
+            item.Year = year.Trim();
+            TempData["Success"] = "Campeonato atualizado com sucesso.";
             return RedirectToAction("ChampionShips");
         }
 
-        // ================= TORNEIOS =================
+
+
+                // ================= TORNEIOS =================
 
         [HttpPost]
         public IActionResult DeleteTournament(int id)
@@ -500,20 +587,41 @@ namespace e_sportsMVC.Controllers
             TournamentModel.enumState state)
         {
             var item = AllTournaments().FirstOrDefault(t => t.ID == id);
+            var newChampionship = DataBaseModel.ChampionShips.FirstOrDefault(c => c.ID == championShipId);
+            if (item == null) return NotFound();
+            if (newChampionship == null || string.IsNullOrWhiteSpace(name) ||
+                string.IsNullOrWhiteSpace(game) || !Enum.IsDefined(state))
+            {
+                Erro("Seleciona um campeonato existente e preenche o nome, jogo e estado.");
+                return RedirectToAction("Tournaments");
+            }
+            if (TorneioNomeExiste(name, id))
+            {
+                Erro("Já existe outro torneio com esse nome.");
+                return RedirectToAction("Tournaments");
+            }
 
-            if (item == null)
-                return NotFound();
+            var oldChampionship = DataBaseModel.ChampionShips
+                .FirstOrDefault(c => c.Tournaments?.Any(t => t.ID == id) == true);
+            if (oldChampionship == null) return NotFound();
 
+            if (oldChampionship.ID != newChampionship.ID)
+            {
+                oldChampionship.Tournaments!.Remove(item);
+                newChampionship.Tournaments ??= new List<TournamentModel>();
+                newChampionship.Tournaments.Add(item);
+            }
             item.ChampionShipId = championShipId;
-            item.Name = name;
-            item.Game = game;
+            item.Name = name.Trim();
+            item.Game = game.Trim();
             item.State = state;
-
+            TempData["Success"] = "Torneio atualizado com sucesso.";
             return RedirectToAction("Tournaments");
         }
 
 
-        [HttpGet]
+
+                [HttpGet]
         public IActionResult SelectChampionShip(int selectedChampionShipId)
         {
             var championship = DataBaseModel.ChampionShips
@@ -616,18 +724,28 @@ namespace e_sportsMVC.Controllers
         public IActionResult EditTeam(int id, int captainId, string name, string country)
         {
             var item = AllTeams().FirstOrDefault(t => t.ID == id);
-
-            if (item == null)
-                return NotFound();
+            if (item == null) return NotFound();
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(country))
+            {
+                Erro("O nome e o país da equipa são obrigatórios.");
+                return RedirectToAction("Teams");
+            }
+            if (EquipaNomeExiste(name, id))
+            {
+                Erro("Já existe outra equipa com esse nome.");
+                return RedirectToAction("Teams");
+            }
 
             item.CaptainId = captainId;
-            item.Name = name;
-            item.Country = country;
-
+            item.Name = name.Trim();
+            item.Country = country.Trim();
+            TempData["Success"] = "Equipa atualizada com sucesso.";
             return RedirectToAction("Teams");
         }
 
-        // ================= JOGADORES =================
+
+
+                // ================= JOGADORES =================
 
         [HttpPost]
         public IActionResult DeletePlayer(int id)
@@ -667,31 +785,36 @@ namespace e_sportsMVC.Controllers
             string nickName,
             int age)
         {
-            var oldTeam = AllTeams()
-                .FirstOrDefault(t => t.Players != null &&
-                                     t.Players.Any(p => p.ID == id));
-
+            var oldTeam = AllTeams().FirstOrDefault(t => t.Players?.Any(p => p.ID == id) == true);
             var newTeam = AllTeams().FirstOrDefault(t => t.ID == teamId);
-
             var item = oldTeam?.Players?.FirstOrDefault(p => p.ID == id);
+            if (item == null || newTeam == null) return NotFound();
 
-            if (item == null || newTeam == null)
-                return NotFound();
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(nickName) ||
+                age < 1 || age > 100)
+            {
+                Erro("Preenche o nome, nickname e uma idade válida.");
+                return RedirectToAction("Players");
+            }
+            if (JogadorNicknameExiste(nickName, id))
+            {
+                Erro("Esse nickname já está a ser utilizado por outro jogador.");
+                return RedirectToAction("Players");
+            }
 
             oldTeam!.Players!.Remove(item);
-
             item.TeamID = teamId;
-            item.Name = name;
-            item.NickName = nickName;
-            item.Age = age;
-
+            item.Name = name.Trim();
+            item.NickName = nickName.Trim();
             newTeam.Players ??= new List<PlayerModel>();
             newTeam.Players.Add(item);
-
+            TempData["Success"] = "Jogador atualizado com sucesso.";
             return RedirectToAction("Players");
         }
 
-        // ================= PARTIDAS =================
+
+
+                // ================= PARTIDAS =================
 
         [HttpPost]
         public IActionResult DeleteMatch(string id)
@@ -734,41 +857,43 @@ namespace e_sportsMVC.Controllers
             int resultB,
             MatchModel.enumState state)
         {
-            var tournament = AllTournaments()
+            var oldTournament = AllTournaments()
+                .FirstOrDefault(t => t.Matches?.Any(m => m.ID == id) == true);
+            var newTournament = AllTournaments()
                 .FirstOrDefault(t => t.ID.ToString() == tournamentID);
+            var item = oldTournament?.Matches?.FirstOrDefault(m => m.ID == id);
+            if (item == null || newTournament == null) return NotFound();
 
-            var item = AllTournaments()
-                .SelectMany(t => t.Matches ?? new List<MatchModel>())
-                .FirstOrDefault(m => m.ID == id);
-
-            if (item == null || tournament == null)
-                return NotFound();
-
-            if (teamAID == teamBID ||
-                !(tournament.Teams ?? new List<TeamModel>())
-                    .Any(t => t.ID.ToString() == teamAID) ||
-                !(tournament.Teams ?? new List<TeamModel>())
-                    .Any(t => t.ID.ToString() == teamBID) ||
-                resultA < 0 || resultB < 0)
+            if (date == default || string.IsNullOrWhiteSpace(teamAID) ||
+                string.IsNullOrWhiteSpace(teamBID) || resultA < 0 || resultB < 0 ||
+                teamAID == teamBID ||
+                !(newTournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == teamAID) ||
+                !(newTournament.Teams ?? new List<TeamModel>()).Any(t => t.ID.ToString() == teamBID))
             {
-                TempData["Error"] = "Verifica as equipas inscritas e os resultados da partida.";
+                Erro("Verifica a data, as equipas inscritas e os resultados da partida.");
                 return RedirectToAction("Matches");
             }
 
+            if (oldTournament!.ID != newTournament.ID)
+            {
+                oldTournament.Matches!.Remove(item);
+                newTournament.Matches ??= new List<MatchModel>();
+                newTournament.Matches.Add(item);
+            }
             item.TournamentID = tournamentID;
             item.Date = date;
             item.TeamAID = teamAID;
             item.TeamBID = teamBID;
             item.ResultA = resultA;
             item.ResultB = resultB;
-
-            // O estado é calculado automaticamente pela data e hora.
             item.State = GetMatchState(item);
-
+            TempData["Success"] = "Partida atualizada com sucesso.";
             return RedirectToAction("Matches");
         }
 
-        // ================= IMPORTAÇÃO E EXPORTAÇÃO =================
+
+
+                // ================= IMPORTAÇÃO E EXPORTAÇÃO =================
 
         // Apresenta a página onde o utilizador pode importar ou exportar os dados.
         [HttpGet]
