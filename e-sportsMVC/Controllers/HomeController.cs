@@ -26,6 +26,8 @@ namespace e_sportsMVC.Controllers
                 ? DataBaseModel.ChampionShips.FirstOrDefault(c => c.ID == editId.Value)
                 : null;
 
+            ViewBag.EditId = editId;
+
             return View();
         }
 
@@ -45,6 +47,8 @@ namespace e_sportsMVC.Controllers
                     m.TeamBID.Contains(search, StringComparison.OrdinalIgnoreCase));
 
             ViewBag.Search = search;
+
+            ViewBag.EditId = editId;
 
             ViewBag.MatchToEdit = editId.HasValue
                 ? matches.FirstOrDefault(m => m.ID == editId.Value.ToString())
@@ -72,6 +76,7 @@ namespace e_sportsMVC.Controllers
             ViewBag.Search = search;
             ViewBag.TeamId = teamId;
             ViewBag.Teams = AllTeams().ToList();
+            ViewBag.EditId = editId;
 
             ViewBag.PlayerToEdit = editId.HasValue
                 ? AllTeams().SelectMany(t => t.Players ?? new List<PlayerModel>())
@@ -92,6 +97,8 @@ namespace e_sportsMVC.Controllers
 
             ViewBag.Search = search;
 
+            ViewBag.EditId = editId;
+
             ViewBag.TeamToEdit = editId.HasValue
                 ? AllTeams().FirstOrDefault(t => t.ID == editId.Value)
                 : null;
@@ -109,6 +116,7 @@ namespace e_sportsMVC.Controllers
                     t.Game.Contains(search, StringComparison.OrdinalIgnoreCase));
 
             ViewBag.Search = search;
+            ViewBag.EditId = editId;
 
             ViewBag.TournamentToEdit = editId.HasValue
                 ? AllTournaments().FirstOrDefault(t => t.ID == editId.Value)

@@ -129,3 +129,14 @@
     <partial name="_Tournaments"
              model="@(ViewBag.TournamentToEdit ?? new TournamentModel())" />
 }
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ctrl = document.getElementById("Edit");
+        if(@ViewBag.EditId != null)
+        {
+            ctrl.scrollIntoView({ behavior: "smooth", block: "center" });
+            ctrl.focus();
+        }
+    });
+</script>

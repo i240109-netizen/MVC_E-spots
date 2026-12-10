@@ -75,3 +75,14 @@
     <partial name="_ChampionShips"
              model="@(ViewBag.ChampionShipToEdit ?? new ChampionShipModel())" />
 }
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ctrl = document.getElementById("Edit");
+        if(@ViewBag.EditId != null)
+        {
+            ctrl.scrollIntoView({ behavior: "smooth", block: "center" });
+            ctrl.focus();
+        }
+    });
+</script>
