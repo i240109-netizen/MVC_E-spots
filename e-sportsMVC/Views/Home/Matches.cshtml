@@ -1,97 +1,130 @@
 @model IEnumerable<e_sportsMVC.Models.MatchModel>
 
+@{
+    var matchToEdit = ViewBag.MatchToEdit as e_sportsMVC.Models.MatchModel;
+}
+
 @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
+
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
 }
+
 <form asp-action="Matches" method="get" class="row g-2 mb-3">
-    <div class="col-auto"><input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="ID, torneio ou equipa" /></div>
-    <div class="col-auto"><button type="submit" class="btn btn-primary">Pesquisar</button><a asp-action="Matches" class="btn btn-secondary">Limpar</a></div>
+    <div class="col-auto">
+        <input type="text" name="search" value="@ViewBag.Search"
+               class="form-control" placeholder="ID, torneio ou equipa" />
+    </div>
+
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Pesquisar</button>
+        <a asp-action="Matches" class="btn btn-secondary">Limpar</a>
+    </div>
 </form>
+
 <div>
     <table class="table">
-        <thead><tr>
-            @if (User.IsInRole("Admin"))
-            {
-                <th>ID</th>            
-            }
-            <th>Tournament</th>
-            <th>Date</th>
-            <th>Team A</th>
-            <th>Team B</th>
-            <th>Result A</th>
-            <th>Result B</th>
-            <th>State</th>
-            @if (User.IsInRole("Admin"))
-            {
-                <th>Actions</th>
-            }
-        </tr></thead>
+        <thead>
+            <tr>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th>ID</th>
+                }
+
+                <th>Tournament</th>
+                <th>Date</th>
+                <th>Team A</th>
+                <th>Team B</th>
+                <th>Result A</th>
+                <th>Result B</th>
+                <th>State</th>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <th>Actions</th>
+                }
+            </tr>
+        </thead>
+
         <tbody>
             @if (Model != null && Model.Any())
             {
                 @foreach (var match in Model)
                 {
-                    var tournament = DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments)
-                                                                .FirstOrDefault(t => t.ID.ToString() == match.TournamentID);
+                    var tournament = DataBaseModel.ChampionShips
+                    .SelectMany(c => c.Tournaments ?? new List<TournamentModel>())
+                    .FirstOrDefault(t => t.ID.ToString() == match.TournamentID);
 
-                    var teams = DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments)
-                                                           .SelectMany(t => t.Teams);
+                    var teams = DataBaseModel.ChampionShips
+                    .SelectMany(c => c.Tournaments ?? new List<TournamentModel>())
+                    .SelectMany(t => t.Teams ?? new List<TeamModel>());
 
                     var teamA = teams.FirstOrDefault(t => t.ID.ToString() == match.TeamAID);
                     var teamB = teams.FirstOrDefault(t => t.ID.ToString() == match.TeamBID);
-                    
+
                     <tr>
                         @if (User.IsInRole("Admin"))
                         {
                             <td>@match.ID</td>
-                            <td>@(tournament?.Name+$" (ID:{tournament?.ID})" ?? "Unknown tournament")</td>
-                            <td>@match.Date</td>
-                            <td>@($"{teamA?.Name} (ID: {match.TeamAID})")</td>
-                            <td>@($"{teamB?.Name} (ID: {match.TeamBID})")</td>
-                            <td>@match.ResultA</td>
-                            <td>@match.ResultB</td>
-                            <td>@match.State</td>
+                        }
+
+                        <td>@(tournament?.Name + $" (ID:{tournament?.ID})" ?? "Unknown tournament")</td>
+                        <td>@match.Date</td>
+                        <td>@($"{teamA?.Name} (ID: {match.TeamAID})")</td>
+                        <td>@($"{teamB?.Name} (ID: {match.TeamBID})")</td>
+                        <td>@match.ResultA</td>
+                        <td>@match.ResultB</td>
+                        <td>@match.State</td>
+
+                        @if (User.IsInRole("Admin"))
+                        {
                             <td>
                                 <form asp-action="RecordMatchResult" method="post" class="d-flex gap-1 mb-1">
                                     <input type="hidden" name="id" value="@match.ID" />
-                                    <input type="number" min="0" name="resultA" value="@match.ResultA" class="form-control form-control-sm" style="width:65px" />
-                                    <input type="number" min="0" name="resultB" value="@match.ResultB" class="form-control form-control-sm" style="width:65px" />
+
+                                    <input type="number" min="0" name="resultA"
+                                           value="@match.ResultA" class="form-control form-control-sm"
+                                           style="width:65px" />
+
+                                    <input type="number" min="0" name="resultB"
+                                           value="@match.ResultB" class="form-control form-control-sm"
+                                           style="width:65px" />
+
                                     <button type="submit" class="btn btn-success btn-sm">Registar</button>
                                 </form>
-                                <form asp-action="DeleteMatch" method="post" onsubmit="return confirm('Eliminar?');">
+
+                                <form asp-action="DeleteMatch" method="post"
+                                      onsubmit="return confirm('Eliminar?');">
                                     <input type="hidden" name="id" value="@match.ID" />
+
                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                    <a asp-action="EditMatch" asp-route-id="@match.ID" class="btn btn-primary btn-sm">Edit</a>
+
+                                    <a asp-action="EditMatch" asp-route-id="@match.ID"
+                                       class="btn btn-primary btn-sm">Edit</a>
                                 </form>
                             </td>
-                        }
-                        else
-                        {
-                            <td>@(tournament?.Name ?? "Unknown tournament")</td>
-                            <td>@match.Date</td>
-                            <td>@teamA?.Name</td>
-                            <td>@teamB?.Name</td>
-                            <td>@match.ResultA</td>
-                            <td>@match.ResultB</td>
-                            <td>@match.State</td>
                         }
                     </tr>
                 }
             }
             else
             {
-                <tr><td colspan="9" class="text-center">Não existem partidas registadas.</td></tr>
+                <tr>
+                    <td colspan="9" class="text-center">
+                        Não existem partidas registadas.
+                    </td>
+                </tr>
             }
         </tbody>
     </table>
 </div>
 
-@if(User.IsInRole("Admin")) 
+@if (User.IsInRole("Admin"))
 {
-    <partial name="_Matches" model="new e_sportsMVC.Models.MatchModel()"></partial>
+    <partial name="_Matches"
+             model="@(matchToEdit ?? new e_sportsMVC.Models.MatchModel())" />
 }

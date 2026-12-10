@@ -1,54 +1,97 @@
+
 @model IEnumerable<e_sportsMVC.Models.TeamModel>
 
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger">@TempData["Error"]</div>
-}
-<form asp-action="Teams" method="get" class="row g-2 mb-3">
-    <div class="col-auto">
-        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Pesquisar equipa ou país" />
+    <div class="alert alert-danger">
+        @TempData["Error"]
     </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<!-- PESQUISA -->
+<form asp-controller="Home" asp-action="Teams" method="get" class="row g-2 mb-3">
     <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Pesquisar</button>
-        <a asp-action="Teams" class="btn btn-secondary">Limpar</a>
+        <input type="text"
+               name="search"
+               value="@ViewBag.Search"
+               class="form-control"
+               placeholder="Pesquisar equipa ou país" />
+    </div>
+
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">
+            Pesquisar
+        </button>
+
+        <a asp-controller="Home"
+           asp-action="Teams"
+           class="btn btn-secondary">
+            Limpar
+        </a>
     </div>
 </form>
 
+<!-- TABELA DE EQUIPAS -->
 <div>
     <table class="table">
         <thead>
             <tr>
                 @if (User.IsInRole("Admin"))
-                {<th>ID</th>}
+                {
+                    <th>ID</th>
+                }
+
                 <th>Captain</th>
                 <th>Name</th>
                 <th>Country</th>
                 <th>Players</th>
+
                 @if (User.IsInRole("Admin"))
-                {<th>Delete</th><th>Edit</th> }
+                {
+                    <th>Delete</th>
+                    <th>Edit</th>
+                }
             </tr>
         </thead>
+
         <tbody>
             @if (Model != null && Model.Any())
             {
                 @foreach (TeamModel team in Model)
                 {
-                    var camptain = team.Players.FirstOrDefault(p => p.ID == team.CaptainId);
+                    var captain = team.Players?
+                        .FirstOrDefault(p => p.ID == team.CaptainId);
+
                     <tr>
                         @if (User.IsInRole("Admin"))
                         {
                             <td>@team.ID</td>
-                            <td>@($"{camptain?.NickName ?? "Unknown"} (ID: {camptain?.ID})")</td>
+
+                            <td>
+                                @($"{captain?.NickName ?? "Unknown"} (ID: {captain?.ID})")
+                            </td>
                         }
                         else
                         {
-                          <td>@(camptain?.NickName ?? "Unknown")</td>  
+                            <td>@(captain?.NickName ?? "Unknown")</td>
                         }
+
                         <td>@team.Name</td>
                         <td>@team.Country</td>
+
                         <td>
                             <details class="custom-dropdown">
-                                <summary>Players (@(team.Players?.Count ?? 0))</summary>
+                                <summary>
+                                    Players (@(team.Players?.Count ?? 0))
+                                </summary>
+
                                 <ul class="dropdown-list">
                                     @foreach (PlayerModel player in team.Players ?? new List<PlayerModel>())
                                     {
@@ -57,27 +100,53 @@
                                 </ul>
                             </details>
                         </td>
+
                         @if (User.IsInRole("Admin"))
                         {
+                            <!-- DELETE -->
                             <td>
-                                <form asp-action="DeleteTeam" method="post" onsubmit="return confirm('Eliminar?');">
-                                    <input type="hidden" name="id" value="@team.ID" />
-                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                <form asp-controller="Home"
+                                      asp-action="DeleteTeam"
+                                      method="post"
+                                      onsubmit="return confirm('Eliminar esta equipa?');">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@team.ID" />
+
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm">
+                                        Delete
+                                    </button>
                                 </form>
                             </td>
-                            <td><a asp-action="EditTeam" asp-route-id="@team.ID" class="btn btn-primary btn-sm">Edit</a></td>
+
+                            <!-- EDIT -->
+                            <td>
+                                <a asp-controller="Home"
+                                   asp-action="EditTeam"
+                                   asp-route-id="@team.ID"
+                                   class="btn btn-primary btn-sm">
+                                    Edit
+                                </a>
+                            </td>
                         }
                     </tr>
                 }
             }
             else
             {
-                <tr><td colspan="7">Não existem equipas.</td></tr>
+                <tr>
+                    <td colspan="7">Não existem equipas.</td>
+                </tr>
             }
         </tbody>
     </table>
 </div>
-@if(User.IsInRole("Admin")) 
+
+<!-- FORMULÁRIO CRIAR / EDITAR EQUIPA -->
+@if (User.IsInRole("Admin"))
 {
-    <partial name="_Teams" model="new e_sportsMVC.Models.TeamModel()"></partial>
+    <partial name="_Teams"
+             model="@(ViewBag.TeamToEdit ?? new e_sportsMVC.Models.TeamModel())" />
 }

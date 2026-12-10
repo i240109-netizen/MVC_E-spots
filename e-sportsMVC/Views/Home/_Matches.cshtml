@@ -1,14 +1,33 @@
+
 @model e_sportsMVC.Models.MatchModel
 
-<form class="create-form" asp-controller="Home" asp-action="CreateMatch" method="post">
-    <div>
-        <h3>Agendar partida</h3>
+@{
+    bool editing = Model != null && !string.IsNullOrWhiteSpace(Model.ID);
+}
 
-        <label asp-for="ID">ID</label>
-        <input asp-for="ID" name="ID" />
+<form class="create-form"
+      asp-controller="Home"
+      asp-action="@(editing ? "EditMatch" : "CreateMatch")"
+      method="post">
+
+    <div>
+        <h3>@(editing ? "Editar partida" : "Agendar partida")</h3>
+
+        @if (editing)
+        {
+            <input type="hidden" name="id" value="@Model.ID" />
+
+            <label>ID</label>
+            <input value="@Model.ID" readonly />
+        }
+        else
+        {
+            <label asp-for="ID">ID</label>
+            <input asp-for="ID" name="ID" />
+        }
 
         <label asp-for="TournamentID">Torneio (ID)</label>
-        <select asp-for="TournamentID" name="TournamentID" class="form-select">
+        <select asp-for="TournamentID" class="form-select">
             @foreach (var tournament in DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments ?? new List<TournamentModel>()))
             {
                 <option value="@tournament.ID">
@@ -18,10 +37,10 @@
         </select>
 
         <label asp-for="Date">Data</label>
-        <input asp-for="Date" name="Date" type="datetime-local" />      
+        <input asp-for="Date" type="datetime-local" />
 
         <label asp-for="TeamAID">Equipa A (ID)</label>
-        <select asp-for="TeamAID" name="TeamAID" class="form-select">
+        <select asp-for="TeamAID" class="form-select">
             @foreach (var team in DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments ?? new List<TournamentModel>()).SelectMany(t => t.Teams ?? new List<TeamModel>()))
             {
                 <option value="@team.ID">
@@ -31,7 +50,7 @@
         </select>
 
         <label asp-for="TeamBID">Equipa B (ID)</label>
-        <select asp-for="TeamBID" name="TeamBID" class="form-select">
+        <select asp-for="TeamBID" class="form-select">
             @foreach (var team in DataBaseModel.ChampionShips.SelectMany(c => c.Tournaments ?? new List<TournamentModel>()).SelectMany(t => t.Teams ?? new List<TeamModel>()))
             {
                 <option value="@team.ID">
@@ -40,8 +59,26 @@
             }
         </select>
 
+        @if (editing)
+        {
+            <label asp-for="ResultA">Resultado Equipa A</label>
+            <input asp-for="ResultA" type="number" min="0" />
+
+            <label asp-for="ResultB">Resultado Equipa B</label>
+            <input asp-for="ResultB" type="number" min="0" />
+        }
+
         <button type="submit" class="btn btn-success">
-            Agendar
+            @(editing ? "Save Changes" : "Agendar")
         </button>
+
+        @if (editing)
+        {
+            <a asp-controller="Home"
+               asp-action="Matches"
+               class="btn btn-secondary">
+                Cancelar
+            </a>
+        }
     </div>
 </form>

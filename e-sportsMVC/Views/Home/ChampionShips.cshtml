@@ -12,7 +12,7 @@
             <tr>
                 @if (User.IsInRole("Admin"))
                 {
-                    <th>ID</th>            
+                    <th>ID</th>
                 }
                 <th>Name</th>
                 <th>Year</th>
@@ -32,7 +32,7 @@
                     <tr>
                         @if (User.IsInRole("Admin"))
                         {
-                            <td>@championship.ID</td>                    
+                            <td>@championship.ID</td>
                         }
                         <td>@championship.Name</td>
                         <td>@championship.Year</td>
@@ -52,13 +52,13 @@
                         </td>
                         @if (User.IsInRole("Admin"))
                         {
-                        <td style="width: 50px;">
-                            <form asp-action="DeleteChampionShip" method="post" onsubmit="return confirm('Eliminar?');">
-                                <input type="hidden" name="id" value="@championship.ID" />
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                            </form>
-                        </td>
-                        <td style="width: 30px;"><a asp-action="EditChampionShip" asp-route-id="@championship.ID" class="btn btn-primary btn-sm">Edit</a></td>
+                            <td style="width: 50px;">
+                                <form asp-action="DeleteChampionShip" method="post" onsubmit="return confirm('Eliminar?');">
+                                    <input type="hidden" name="id" value="@championship.ID" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                            <td style="width: 30px;"><a asp-action="EditChampionShip" asp-route-id="@championship.ID" class="btn btn-primary btn-sm">Edit</a></td>
                         }
                     </tr>
                 }
@@ -67,7 +67,7 @@
     </table>
 </div>
 
-@if(User.IsInRole("Admin"))
+@if (User.IsInRole("Admin"))
 {
     <partial name="_ChampionShips" model="new e_sportsMVC.Models.ChampionShipModel()"></partial>
 }
